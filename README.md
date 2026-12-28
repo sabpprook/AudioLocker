@@ -1,6 +1,29 @@
 # AudioLocker
 
+[![Release](https://img.shields.io/github/v/release/sabpprook/AudioLocker?display_name=tag)](https://github.com/sabpprook/AudioLocker/releases/latest)
+[![Build and Release](https://github.com/sabpprook/AudioLocker/actions/workflows/release.yml/badge.svg)](https://github.com/sabpprook/AudioLocker/actions/workflows/release.yml)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
+
 **AudioLocker** 是一款專為外接 USB DAC（如 **Amanero Combo768**）及各類具備自動靜音繼電器（Auto-Mute Relay / Zero-Data-Detect）的音訊設備所打造的 Windows 防休眠鎖定工具。
+
+---
+
+## 下載與安裝
+
+本專案透過 GitHub Actions 自動編譯並發佈最新版本的單一執行檔，請直接前往 Releases 頁面下載：
+
+👉 **[前往 GitHub Releases 下載最新版本](https://github.com/sabpprook/AudioLocker/releases/latest)**
+
+### 版本對照
+
+| 檔案名稱 | 適用平台 | 說明 |
+| :--- | :---: | :--- |
+| `AudioLocker-v*-win-x64.zip` | Windows 64 位元（x64） | 一般桌上型／筆記型電腦（最常用） |
+| `AudioLocker-v*-win-x86.zip` | Windows 32 位元（x86） | 舊款 32 位元系統 |
+| `AudioLocker-v*-win-arm64.zip` | Windows ARM64 | Snapdragon / ARM 架構 Windows 裝置 |
+| `SHA256SUMS.txt` | 全部平台 | 各壓縮檔之 SHA-256 完整性校驗值 |
+
+> **系統需求**：Release 提供的版本為 **.NET 框架相依單一執行檔（Framework-Dependent Single-File EXE）**，執行前請確認電腦已安裝 **[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)**。解壓縮後直接執行 `AudioLocker.exe` 即可常駐於工作列右下角系統匣（壓縮檔內已隨附 `README.md` 與 `LICENSE`）。
 
 ---
 
@@ -113,7 +136,32 @@ AudioLocker/
 ## 開發與發佈方式
 
 ### 環境需求
-- Windows 10 (20H1+) / Windows 11 (x64)
+- Windows 10 (20H1+) / Windows 11 (x64 / x86 / ARM64)
 - .NET 10 SDK
 - Visual Studio 2026（或支援 .NET 10 SDK 的 Visual Studio / CLI）
   - *設計工具提示：在 Visual Studio 開啟 `MainForm` 設計畫面之前，請先執行一次 **建置方案（Build Solution）** 以載入 `ModernControls` 自訂控制項。*
+
+### GitHub Actions 自動建置與發佈
+專案內建 [`.github/workflows/release.yml`](.github/workflows/release.yml)，可自動編譯 `win-x64`、`win-x86` 與 `win-arm64` 三種架構之框架相依單一執行檔（版本資訊自動附加 7 碼 Git Commit Hash，如 `2.1.0+198e6a6`），並產生 `SHA256SUMS.txt` 發佈至 GitHub Releases：
+
+```powershell
+git tag v2.1.0
+git push origin v2.1.0
+```
+
+亦可於 GitHub 網頁的 **Actions → Build and Release → Run workflow** 手動觸發建置或指定標籤發佈。
+
+---
+
+## 授權條款 (License)
+
+本專案採用 **Mozilla Public License Version 2.0 (MPL-2.0)** 授權條款發佈，詳細條文請參閱專案根目錄之 [LICENSE](LICENSE) 檔案。
+
+- **允許**：自由使用、複製、修改、散佈與用於商業用途。
+
+- **條件**：若修改本專案的原始碼檔案並公開散佈，須保留原版權聲明，並將所修改之原始碼檔案同樣以 MPL-2.0 授權公開；可與其他授權的獨立檔案組合成較大作品（Larger Work）。
+
+- **免責聲明**：本軟體以「現狀（AS IS）」提供，不附帶任何明示或默示之擔保。
+
+### 第三方套件致謝
+- [NAudio.Wasapi](https://github.com/naudio/NAudio) — MIT License
