@@ -19,9 +19,10 @@ public sealed class DeviceBusyException : Exception
 }
 
 /// <summary>
-/// 持續合成極低音量正弦波的零配置串流提供者，並記錄即時讀取心跳以偵測 ASIO / 獨佔模式造成的緩衝區停滯。
-/// Zero-allocation wave provider synthesizing a continuous ultra-low-level sine wave in the endpoint's
-/// native MixFormat while recording lock-free read heartbeats to detect ASIO / Exclusive buffer stalls.
+/// 持續合成極低音量正弦波的零配置串流提供者（NAudio 3.4 <see cref="Span{T}"/> 零拷貝介面），
+/// 並對 32-bit IEEE Float 採用 <see cref="MemoryMarshal.Cast{TFrom, TTo}"/> 高速寫入路徑。
+/// Zero-allocation wave provider implementing NAudio 3.4's zero-copy <see cref="IWaveProvider.Read(Span{byte})"/>
+/// with a <c>Span&lt;float&gt;</c> fast path for IEEE Float endpoints and lock-free buffer-drain heartbeats.
 /// </summary>
 internal sealed class KeepAliveWaveProvider : IWaveProvider
 {
@@ -45,8 +46,8 @@ internal sealed class KeepAliveWaveProvider : IWaveProvider
     public WaveFormat WaveFormat { get; }
 
     /// <summary>
-    /// WASAPI 硬體緩衝區累計呼叫 <see cref="Read"/> 的次數（無鎖原子讀取）。
-    /// Cumulative number of non-empty <see cref="Read"/> invocations pulled by WASAPI (lock-free atomic read).
+    /// WASAPI 硬體緩衝區累計呼叫 <see cref="Read(Span{byte})"/> 的次數（無鎖原子讀取）。
+    /// Cumulative number of non-empty <see cref="Read(Span{byte})"/> invocations pulled by WASAPI (lock-free atomic read).
     /// </summary>
     public long ReadCallCount => Interlocked.Read(ref _readCallCount);
 
@@ -76,64 +77,20 @@ internal sealed class KeepAliveWaveProvider : IWaveProvider
             : Math.Max(1, waveFormat.SampleRate * safe.FadeInMs / 1000);
     }
 
-    public int Read(byte[] buffer, int offset, int count)
+    public int Read(Span<byte> buffer)
     {
-        ArgumentNullException.ThrowIfNull(buffer);
-
         int blockAlign = WaveFormat.BlockAlign;
         int channels = WaveFormat.Channels;
         int bytesPerSample = WaveFormat.BitsPerSample / 8;
-        int frameCount = count / blockAlign;
+        int frameCount = buffer.Length / blockAlign;
 
-        int pos = offset;
-        Span<byte> span = buffer;
-
-        for (int frame = 0; frame < frameCount; frame++)
+        if (_isFloat && bytesPerSample == 4)
         {
-            // 啟動初期套用線性淡入包絡線，消除繼電器開啟瞬間的暫態爆音
-            // Apply linear fade-in envelope on startup to eliminate click/pop transients
-            float fade = _fadeInTotalSamples == 0 || _fadeInIndex >= _fadeInTotalSamples
-                ? 1f
-                : (float)++_fadeInIndex / _fadeInTotalSamples;
-
-            float sample = MathF.Sin((float)_phase) * _amplitude * fade;
-            _phase += _phaseIncrement;
-            if (_phase >= 2.0 * Math.PI)
-            {
-                _phase -= 2.0 * Math.PI;
-            }
-
-            // 直接依裝置原生 MixFormat 寫入各聲道位元組，避免任何 DMO 重採樣損耗
-            // Write directly in native MixFormat across all channels to bypass DMO resampling completely
-            for (int ch = 0; ch < channels; ch++)
-            {
-                switch (bytesPerSample)
-                {
-                    case 4 when _isFloat:
-                        BinaryPrimitives.WriteSingleLittleEndian(span.Slice(pos, 4), sample);
-                        break;
-                    case 4:
-                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(pos, 4), (int)(sample * int.MaxValue));
-                        break;
-                    case 3:
-                        int s24 = (int)(sample * 8388607f);
-                        buffer[pos] = (byte)(s24 & 0xFF);
-                        buffer[pos + 1] = (byte)((s24 >> 8) & 0xFF);
-                        buffer[pos + 2] = (byte)((s24 >> 16) & 0xFF);
-                        break;
-                    case 2:
-                        BinaryPrimitives.WriteInt16LittleEndian(span.Slice(pos, 2), (short)(sample * short.MaxValue));
-                        break;
-                    case 1:
-                        buffer[pos] = (byte)(128 + (int)(sample * 127f));
-                        break;
-                    default:
-                        span.Slice(pos, bytesPerSample).Clear();
-                        break;
-                }
-
-                pos += bytesPerSample;
-            }
+            WriteFloatFastPath(MemoryMarshal.Cast<byte, float>(buffer[..(frameCount * blockAlign)]), frameCount, channels);
+        }
+        else
+        {
+            WritePcmFallback(buffer, frameCount, channels, bytesPerSample);
         }
 
         if (frameCount > 0)
@@ -145,12 +102,93 @@ internal sealed class KeepAliveWaveProvider : IWaveProvider
 
         return frameCount * blockAlign;
     }
+
+    private float NextSample()
+    {
+        // 啟動初期套用線性淡入包絡線，消除繼電器開啟瞬間的暫態爆音
+        // Apply linear fade-in envelope on startup to eliminate click/pop transients
+        float fade = _fadeInTotalSamples == 0 || _fadeInIndex >= _fadeInTotalSamples
+            ? 1f
+            : (float)++_fadeInIndex / _fadeInTotalSamples;
+
+        float sample = MathF.Sin((float)_phase) * _amplitude * fade;
+        _phase += _phaseIncrement;
+        if (_phase >= 2.0 * Math.PI)
+        {
+            _phase -= 2.0 * Math.PI;
+        }
+
+        return sample;
+    }
+
+    private void WriteFloatFastPath(Span<float> samples, int frameCount, int channels)
+    {
+        if (channels == 2)
+        {
+            int idx = 0;
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                float sample = NextSample();
+                samples[idx++] = sample;
+                samples[idx++] = sample;
+            }
+        }
+        else if (channels == 1)
+        {
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                samples[frame] = NextSample();
+            }
+        }
+        else
+        {
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                samples.Slice(frame * channels, channels).Fill(NextSample());
+            }
+        }
+    }
+
+    private void WritePcmFallback(Span<byte> buffer, int frameCount, int channels, int bytesPerSample)
+    {
+        int pos = 0;
+
+        for (int frame = 0; frame < frameCount; frame++)
+        {
+            float sample = NextSample();
+
+            for (int ch = 0; ch < channels; ch++)
+            {
+                switch (bytesPerSample)
+                {
+                    case 4:
+                        BinaryPrimitives.WriteInt32LittleEndian(buffer.Slice(pos, 4), (int)(sample * int.MaxValue));
+                        break;
+                    case 3:
+                        int s24 = (int)(sample * 8388607f);
+                        buffer[pos] = (byte)(s24 & 0xFF);
+                        buffer[pos + 1] = (byte)((s24 >> 8) & 0xFF);
+                        buffer[pos + 2] = (byte)((s24 >> 16) & 0xFF);
+                        break;
+                    case 2:
+                        BinaryPrimitives.WriteInt16LittleEndian(buffer.Slice(pos, 2), (short)(sample * short.MaxValue));
+                        break;
+                    default:
+                        buffer.Slice(pos, bytesPerSample).Clear();
+                        break;
+                }
+
+                pos += bytesPerSample;
+            }
+        }
+    }
 }
 
 /// <summary>
-/// 透過 WASAPI 共用模式管理防休眠訊號播放生命週期，具備獨佔模式 / ASIO 搶佔偵測與自動接回能力。
-/// Manages the WASAPI Shared Mode keep-alive playback lifecycle with automatic ASIO / WASAPI Exclusive
-/// pre-emption detection, clean handle yielding, and automatic stream re-acquisition.
+/// 透過 NAudio 3.4 <see cref="WasapiPlayer"/>（WASAPI 共用模式）管理防休眠訊號播放生命週期，
+/// 具備獨佔模式 / ASIO 搶佔偵測與自動接回能力。
+/// Manages the WASAPI Shared Mode keep-alive playback lifecycle via NAudio 3.4's <see cref="WasapiPlayer"/>
+/// with automatic ASIO / WASAPI Exclusive pre-emption detection, clean handle yielding, and re-acquisition.
 /// </summary>
 public sealed class AudioEngine : IDisposable
 {
@@ -172,9 +210,6 @@ public sealed class AudioEngine : IDisposable
     /// Raised when an active, established playback session is interrupted or invalidated externally.
     /// </summary>
     public event Action? PlaybackStopped;
-
-    public AudioDevice? CurrentDevice => _session?.Device;
-    public KeepAliveOptions? CurrentOptions => _session?.Options;
 
     /// <summary>
     /// 無鎖檢查目前播放工作階段是否真正健康運作中（純記憶體讀取，不觸發任何跨執行緒 COM 呼叫）。
@@ -285,9 +320,9 @@ public sealed class AudioEngine : IDisposable
 
     private void OnSessionInvalidated(PlaybackSession invalidatedSession)
     {
-        // 僅當失效的是目前已正式上線的工作階段時才發出通知；切勿於 PlayThread 內同步呼叫 Stop() 以免 Thread.Join 死結
-        // Only notify if the invalidated session is the active established session; never call Stop() synchronously
-        // on PlayThread to avoid self-Join deadlocks.
+        // 僅當失效的是目前已正式上線的工作階段時才發出通知；切勿於音訊執行緒內同步呼叫 Stop() 以免死結
+        // Only notify if the invalidated session is the active established session; never dispose synchronously
+        // on the render thread to avoid self-join deadlocks.
         if (ReferenceEquals(_session, invalidatedSession))
         {
             PlaybackStopped?.Invoke();
@@ -317,12 +352,12 @@ public sealed class AudioEngine : IDisposable
     }
 
     /// <summary>
-    /// 封裝單次 WASAPI 播放工作階段的資源與三重健康度檢查：
-    /// (1) <c>PlaybackStopped</c> 執行個體級失效追蹤（繞過 NAudio 例外退出時仍殘留 <c>PlaybackState.Playing</c> 的缺陷）
+    /// 封裝單次 NAudio 3.4 <see cref="WasapiPlayer"/> 播放工作階段的資源與三重健康度檢查：
+    /// (1) <c>PlaybackStopped</c> 執行個體級失效追蹤
     /// (2) <see cref="IAudioSessionEventsHandler"/> Windows 音訊工作階段斷線／獨佔搶佔即時通知
     /// (3) <see cref="KeepAliveWaveProvider"/> 硬體緩衝區實際讀取心跳檢查
-    /// Encapsulates a single WASAPI playback session with 3-layer health verification:
-    /// (1) instance-scoped <c>PlaybackStopped</c> tracking (bypassing NAudio's stale <c>PlaybackState.Playing</c> bug on exception),
+    /// Encapsulates a single NAudio 3.4 <see cref="WasapiPlayer"/> session with 3-layer health verification:
+    /// (1) instance-scoped <c>PlaybackStopped</c> tracking,
     /// (2) <see cref="IAudioSessionEventsHandler"/> Windows session disconnect notifications, and
     /// (3) <see cref="KeepAliveWaveProvider"/> real-time hardware buffer-drain heartbeats.
     /// </summary>
@@ -331,7 +366,7 @@ public sealed class AudioEngine : IDisposable
         private readonly Action<PlaybackSession> _onInvalidated;
         private readonly ManualResetEventSlim _startupSignal = new(false);
         private readonly KeepAliveWaveProvider _provider;
-        private readonly WasapiOut _output;
+        private readonly WasapiPlayer _output;
         private AudioSessionControl? _sessionControl;
 
         private long _startedTickMs;
@@ -354,8 +389,14 @@ public sealed class AudioEngine : IDisposable
             MmDevice = mmDevice;
             _onInvalidated = onInvalidated;
 
+            WaveFormat mixFormat;
+            using (var audioClient = mmDevice.CreateAudioClient())
+            {
+                mixFormat = audioClient.MixFormat;
+            }
+
             _provider = new KeepAliveWaveProvider(
-                mmDevice.AudioClient.MixFormat,
+                mixFormat,
                 options,
                 callCount =>
                 {
@@ -367,11 +408,22 @@ public sealed class AudioEngine : IDisposable
                     }
                 });
 
-            _output = new WasapiOut(
-                mmDevice,
-                AudioClientShareMode.Shared,
-                useEventSync: AudioLockConstants.UseWasapiEventSync,
-                latency: options.LatencyMs);
+            var builder = new WasapiPlayerBuilder()
+                .WithDevice(mmDevice)
+                .WithSharedMode()
+                .WithLatency(options.LatencyMs);
+
+            bool useEventSync = AudioLockConstants.UseWasapiEventSync;
+            if (useEventSync)
+            {
+                builder.WithEventSync();
+            }
+            else
+            {
+                builder.WithPollingSync();
+            }
+
+            _output = builder.Build();
             _output.PlaybackStopped += OnOutputPlaybackStopped;
         }
 
@@ -382,6 +434,9 @@ public sealed class AudioEngine : IDisposable
             try
             {
                 _sessionControl = MmDevice.AudioSessionManager.AudioSessionControl;
+                // 停用 Windows 通訊自動降音（Ducking），避免語音通話期間 -100 dBFS 訊號被進一步衰減
+                // Opt out of Windows Communication Ducking so calls never attenuate the keep-alive tone
+                _sessionControl.SetDuckingPreference(true);
                 _sessionControl.RegisterEventClient(this);
             }
             catch
@@ -533,15 +588,12 @@ public sealed class AudioEngine : IDisposable
             _output.PlaybackStopped -= OnOutputPlaybackStopped;
             try
             {
-                _output.Stop();
+                // WasapiPlayer.Dispose() 會自動停止並等候播放執行緒結束
+                _output.Dispose();
             }
             catch
             {
                 // 裝置已拔除或失效時安全忽略 COM 例外 / Safely ignore COM errors when endpoint was unplugged
-            }
-            finally
-            {
-                _output.Dispose();
             }
 
             MmDevice.Dispose();

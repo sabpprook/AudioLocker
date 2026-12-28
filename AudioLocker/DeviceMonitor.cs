@@ -1,17 +1,17 @@
 using Microsoft.Win32;
 using NAudio.CoreAudioApi;
-using NAudio.CoreAudioApi.Interfaces;
 
 namespace AudioLocker;
 
 /// <summary>
 /// 事件驅動的音訊裝置與系統電源狀態監視器，於開機就緒、USB 熱插拔與休眠喚醒時發出即時通知。
-/// Event-driven Windows Core Audio endpoint and system power-resume monitor for zero-polling
-/// hotplug, device state transition, and sleep/wake detection.
+/// Event-driven Windows Core Audio endpoint and system power-resume monitor using NAudio 3's
+/// managed <see cref="MMDeviceNotificationClient"/> for zero-polling hotplug and sleep/wake detection.
 /// </summary>
-public sealed class DeviceMonitor : IMMNotificationClient, IDisposable
+public sealed class DeviceMonitor : IDisposable
 {
     private readonly MMDeviceEnumerator _enumerator;
+    private readonly MMDeviceNotificationClient _notificationClient;
     private bool _disposed;
 
     /// <summary>
@@ -23,7 +23,16 @@ public sealed class DeviceMonitor : IMMNotificationClient, IDisposable
     public DeviceMonitor()
     {
         _enumerator = new MMDeviceEnumerator();
-        _enumerator.RegisterEndpointNotificationCallback(this);
+
+        // 停用預設 SynchronizationContext 封送，維持於背景執行緒接收事件並由 MainForm 統一排程至背景佇列
+        // Disable SynchronizationContext marshaling so callbacks stay off the UI thread; MainForm serializes updates
+        _notificationClient = _enumerator.CreateNotificationClient(useSynchronizationContext: false);
+        _notificationClient.DeviceStateChanged += OnEndpointChanged;
+        _notificationClient.DeviceAdded += OnEndpointChanged;
+        _notificationClient.DeviceRemoved += OnEndpointChanged;
+        _notificationClient.DefaultDeviceChanged += OnDefaultDeviceChanged;
+        // 刻意不訂閱 PropertyValueChanged（高頻音量／峰值通知），避免無謂的 COM 重新列舉
+
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
 
@@ -104,12 +113,9 @@ public sealed class DeviceMonitor : IMMNotificationClient, IDisposable
     {
         var id = mmDevice.ID;
         var rawFriendly = SafeRead(() => mmDevice.FriendlyName);
-        var rawDeviceFriendly = SafeRead(() => mmDevice.DeviceFriendlyName);
-
         var friendlyName = DeviceBinding.IsValidIdentifier(rawFriendly) ? rawFriendly! : id;
-        var deviceFriendlyName = DeviceBinding.IsValidIdentifier(rawDeviceFriendly) ? rawDeviceFriendly! : "";
 
-        return new AudioDevice(id, friendlyName, deviceFriendlyName);
+        return new AudioDevice(id, friendlyName);
     }
 
     private static string? SafeRead(Func<string> getter)
@@ -126,32 +132,22 @@ public sealed class DeviceMonitor : IMMNotificationClient, IDisposable
         }
     }
 
+    private void OnEndpointChanged(object? sender, EventArgs e) => Changed?.Invoke();
+
+    private void OnDefaultDeviceChanged(object? sender, DefaultDeviceChangedEventArgs e)
+    {
+        if (e.Flow == DataFlow.Render)
+        {
+            Changed?.Invoke();
+        }
+    }
+
     private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
     {
         if (e.Mode == PowerModes.Resume)
         {
             Changed?.Invoke();
         }
-    }
-
-    public void OnDeviceStateChanged(string deviceId, DeviceState newState) => Changed?.Invoke();
-
-    public void OnDeviceAdded(string pwstrDeviceId) => Changed?.Invoke();
-
-    public void OnDeviceRemoved(string deviceId) => Changed?.Invoke();
-
-    public void OnDefaultDeviceChanged(DataFlow flow, Role role, string defaultDeviceId)
-    {
-        if (flow == DataFlow.Render)
-        {
-            Changed?.Invoke();
-        }
-    }
-
-    public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
-    {
-        // 刻意忽略高頻觸發的音量／峰值屬性變更通知，避免不必要的 COM 重新列舉與效能損耗
-        // Deliberately ignore noisy property-change callbacks (volume/meter updates) to prevent redundant enumerations
     }
 
     public void Dispose()
@@ -164,9 +160,14 @@ public sealed class DeviceMonitor : IMMNotificationClient, IDisposable
         _disposed = true;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
 
+        _notificationClient.DeviceStateChanged -= OnEndpointChanged;
+        _notificationClient.DeviceAdded -= OnEndpointChanged;
+        _notificationClient.DeviceRemoved -= OnEndpointChanged;
+        _notificationClient.DefaultDeviceChanged -= OnDefaultDeviceChanged;
+
         try
         {
-            _enumerator.UnregisterEndpointNotificationCallback(this);
+            _notificationClient.Dispose();
         }
         catch
         {

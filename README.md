@@ -48,7 +48,7 @@
 
 - 直接解析目標端點的原生 `AudioClient.MixFormat`，包含識別 `WaveFormatExtensible` 的 `KSDATAFORMAT_SUBTYPE_IEEE_FLOAT` 子格式 GUID（`00000003-0000-0010-8000-00aa00389b71`），同時相容 32-bit IEEE Float 與 8 / 16 / 24 / 32-bit PCM。
 
-- 於音訊回呼中使用 `Span<byte>` 與 `BinaryPrimitives` 原地寫入正弦波樣本並套用 `50 ms` 啟動線性淡入（Fade-In），完全不產生 GC 記憶體配置，亦不觸發 Windows DMO 重採樣器，即使在 `192 kHz` / `384 kHz` 下 CPU 佔用率仍趨近 **0%**。
+- 於 NAudio 3.4.0 零拷貝 `IWaveProvider.Read(Span<byte>)` 回呼中，針對 32-bit IEEE Float 採用 `MemoryMarshal.Cast<byte, float>` 高速路徑直接寫入正弦波樣本並套用啟動線性淡入（Fade-In），搭配 `WasapiPlayer`（支援 MMCSS 執行緒優先級與零拷貝緩衝區）與 `AudioSessionControl.SetDuckingPreference(true)`（防止 Windows 通訊降音衰減保活訊號），完全不產生 GC 記憶體配置，亦不觸發 Windows DMO 重採樣器，即使在 `192 kHz` / `384 kHz` 下 CPU 佔用率仍趨近 **0%**。
 
 ### 2. 破解 ASIO (DirectKS) / WASAPI Exclusive 搶佔與 NAudio 狀態殘留陷阱（三重健康驗證）
 
@@ -92,7 +92,6 @@
   "BoundDevice": {
     "DeviceId": "{0.0.0.00000000}.{0ac03551-e507-40bc-8be1-a9d055814abe}",
     "FriendlyName": "喇叭 (Amanero Combo768)",
-    "DeviceFriendlyName": "Amanero Combo768",
     "IsUserPreferred": true
   },
   "RetryIntervalMs": 1000
@@ -123,10 +122,10 @@ AudioLocker/
 ├── AudioLockConstants.cs   # 集中管理所有音訊鎖定預設值、計時器間隔與心跳門檻常數（中英雙語註解）
 ├── Program.cs              # 單一執行個體 Mutex 保護與程式進入點
 ├── Models.cs               # AudioDevice、DeviceBinding（三層精準比對）、KeepAliveOptions、AppConfig
-├── Configuration.cs        # IConfigStore 介面、JsonConfigStore（原子寫入與舊設定遷移）、StartupManager
-├── DeviceMonitor.cs        # IMMNotificationClient 端點事件與系統休眠喚醒監視器
-├── AudioEngine.cs          # KeepAliveWaveProvider 正弦波合成器與 PlaybackSession 三重健康驗證引擎
-├── ModernControls.cs       # DWM 深色圓角視窗與無閃爍雙重緩衝 High DPI 自繪控制項庫
+├── Configuration.cs        # IConfigStore 介面、JsonConfigStore（原子寫入）、StartupManager
+├── DeviceMonitor.cs        # NAudio 3.4 MMDeviceNotificationClient 端點事件與系統休眠喚醒監視器
+├── AudioEngine.cs          # KeepAliveWaveProvider (Span<float> 高速路徑) 與 WasapiPlayer 三重健康驗證引擎
+├── ModernControls.cs       # GitHub 2026 Primer Light DWM 淺色圓角視窗與無閃爍雙重緩衝 High DPI 自繪控制項庫
 ├── MainForm.cs             # 主視窗與系統匣非同步背景狀態協調邏輯
 └── MainForm.Designer.cs    # Visual Studio WinForms 設計工具版面配置定義
 ```

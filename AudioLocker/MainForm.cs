@@ -10,10 +10,11 @@ namespace AudioLocker;
 /// </summary>
 public partial class MainForm : Form
 {
-    private static readonly Color AccentGreen = Color.FromArgb(16, 185, 129);
-    private static readonly Color AccentAmber = Color.FromArgb(245, 158, 11);
-    private static readonly Color AccentSlate = Color.FromArgb(100, 116, 139);
-    private static readonly Color AccentRed = Color.FromArgb(239, 68, 68);
+    // GitHub 2026 Primer Light 語意狀態配色
+    private static readonly Color AccentGreen = Color.FromArgb(26, 127, 55);   // #1A7F37 Success
+    private static readonly Color AccentAmber = Color.FromArgb(154, 103, 0);   // #9A6700 Attention
+    private static readonly Color AccentSlate = Color.FromArgb(89, 99, 110);   // #59636E Neutral
+    private static readonly Color AccentRed = Color.FromArgb(209, 36, 47);     // #D1242F Danger
 
     private readonly IConfigStore? _configStore;
     private readonly AppConfig? _config;
@@ -106,7 +107,7 @@ public partial class MainForm : Form
 
         if (!IsDesignTime())
         {
-            NativeWindowTheme.ApplyDarkTheme(Handle);
+            NativeWindowTheme.ApplyLightTheme(Handle);
         }
     }
 

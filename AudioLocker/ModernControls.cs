@@ -6,14 +6,20 @@ using System.Runtime.InteropServices;
 namespace AudioLocker;
 
 /// <summary>
-/// Windows 10/11 原生深色標題列與視窗圓角 DWM 外觀設定工具。
-/// Windows 10/11 Desktop Window Manager (DWM) helper enabling immersive dark title bars and rounded window corners.
+/// Windows 10/11 原生淺色標題列、標題列底色與視窗圓角 DWM 外觀設定工具（GitHub Primer Light）。
+/// Windows 10/11 Desktop Window Manager (DWM) helper applying light title bars, Primer canvas caption color, and rounded corners.
 /// </summary>
 internal static class NativeWindowTheme
 {
     private const int DwmwaUseImmersiveDarkMode = 20;
     private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
     private const int DwmwcpRound = 2;
+
+    // Win32 COLORREF 格式為 0x00BBGGRR
+    private const int PrimerCanvasColorRef = 0x00FAF8F6; // #F6F8FA
+    private const int PrimerInkColorRef = 0x0028231F;    // #1F2328
 
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(
@@ -22,7 +28,7 @@ internal static class NativeWindowTheme
         ref int attributeValue,
         int attributeSize);
 
-    public static void ApplyDarkTheme(IntPtr handle)
+    public static void ApplyLightTheme(IntPtr handle)
     {
         if (handle == IntPtr.Zero)
         {
@@ -31,11 +37,17 @@ internal static class NativeWindowTheme
 
         try
         {
-            int useDark = 1;
+            int useDark = 0;
             _ = DwmSetWindowAttribute(handle, DwmwaUseImmersiveDarkMode, ref useDark, sizeof(int));
 
             int corner = DwmwcpRound;
             _ = DwmSetWindowAttribute(handle, DwmwaWindowCornerPreference, ref corner, sizeof(int));
+
+            int captionColor = PrimerCanvasColorRef;
+            _ = DwmSetWindowAttribute(handle, DwmwaCaptionColor, ref captionColor, sizeof(int));
+
+            int textColor = PrimerInkColorRef;
+            _ = DwmSetWindowAttribute(handle, DwmwaTextColor, ref textColor, sizeof(int));
         }
         catch
         {
@@ -80,20 +92,20 @@ internal static class GraphicsExtensions
     {
         var color = (parent as ModernCardPanel)?.FillColor
             ?? parent?.BackColor
-            ?? Color.FromArgb(24, 26, 32);
-        return color.A < 255 ? Color.FromArgb(24, 26, 32) : color;
+            ?? Color.FromArgb(246, 248, 250);
+        return color.A < 255 ? Color.FromArgb(246, 248, 250) : color;
     }
 }
 
 /// <summary>
-/// 圓角深色卡片容器控制項，支援 PerMonitorV2 High DPI 縮放與 Visual Studio 設計工具即時預覽。
-/// Rounded dark-surface card container control with PerMonitorV2 High-DPI scaling and Visual Studio Designer support.
+/// 圓角卡片容器控制項（GitHub Primer Light），支援 PerMonitorV2 High DPI 縮放與 Visual Studio 設計工具即時預覽。
+/// Rounded card container control (GitHub Primer Light) with PerMonitorV2 High-DPI scaling and Visual Studio Designer support.
 /// </summary>
 public sealed class ModernCardPanel : Panel
 {
     private int _cornerRadius = 10;
-    private Color _fillColor = Color.FromArgb(34, 37, 46);
-    private Color _borderColor = Color.FromArgb(48, 53, 66);
+    private Color _fillColor = Color.FromArgb(255, 255, 255);
+    private Color _borderColor = Color.FromArgb(209, 217, 224);
 
     [Category("外觀")]
     [Description("卡片四個角落的圓角半徑（邏輯像素，將自動隨 DPI 縮放）。")]
@@ -107,7 +119,7 @@ public sealed class ModernCardPanel : Panel
 
     [Category("外觀")]
     [Description("卡片內部填滿顏色。")]
-    [DefaultValue(typeof(Color), "34, 37, 46")]
+    [DefaultValue(typeof(Color), "255, 255, 255")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color FillColor
     {
@@ -117,7 +129,7 @@ public sealed class ModernCardPanel : Panel
 
     [Category("外觀")]
     [Description("卡片外框顏色。")]
-    [DefaultValue(typeof(Color), "48, 53, 66")]
+    [DefaultValue(typeof(Color), "209, 217, 224")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color BorderColor
     {
@@ -157,15 +169,15 @@ public sealed class ModernCardPanel : Panel
 }
 
 /// <summary>
-/// 支援圓角、滑鼠懸停／按下互動回饋與 High DPI 縮放的現代化扁平按鈕。
-/// Rounded flat-style button supporting hover/pressed visual states and PerMonitorV2 High-DPI scaling.
+/// 支援圓角、滑鼠懸停／按下互動回饋與 High DPI 縮放的現代化扁平按鈕（GitHub Primer Light）。
+/// Rounded flat-style button supporting hover/pressed states and PerMonitorV2 High-DPI scaling (GitHub Primer Light).
 /// </summary>
 public sealed class ModernButton : Button
 {
-    private int _cornerRadius = 7;
-    private Color _normalBackColor = Color.FromArgb(59, 130, 246);
-    private Color _hoverBackColor = Color.FromArgb(37, 99, 235);
-    private Color _pressedBackColor = Color.FromArgb(29, 78, 216);
+    private int _cornerRadius = 6;
+    private Color _normalBackColor = Color.FromArgb(31, 136, 61);
+    private Color _hoverBackColor = Color.FromArgb(26, 127, 55);
+    private Color _pressedBackColor = Color.FromArgb(22, 108, 46);
     private Color _borderColor = Color.Transparent;
     private float _borderThickness;
 
@@ -174,7 +186,7 @@ public sealed class ModernButton : Button
 
     [Category("外觀")]
     [Description("按鈕圓角半徑（邏輯像素，將自動隨 DPI 縮放）。")]
-    [DefaultValue(7)]
+    [DefaultValue(6)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int CornerRadius
     {
@@ -184,7 +196,7 @@ public sealed class ModernButton : Button
 
     [Category("外觀")]
     [Description("按鈕一般狀態的背景顏色。")]
-    [DefaultValue(typeof(Color), "59, 130, 246")]
+    [DefaultValue(typeof(Color), "31, 136, 61")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color NormalBackColor
     {
@@ -194,7 +206,7 @@ public sealed class ModernButton : Button
 
     [Category("外觀")]
     [Description("滑鼠懸停時的背景顏色。")]
-    [DefaultValue(typeof(Color), "37, 99, 235")]
+    [DefaultValue(typeof(Color), "26, 127, 55")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color HoverBackColor
     {
@@ -204,7 +216,7 @@ public sealed class ModernButton : Button
 
     [Category("外觀")]
     [Description("按鈕按下時的背景顏色。")]
-    [DefaultValue(typeof(Color), "29, 78, 216")]
+    [DefaultValue(typeof(Color), "22, 108, 46")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color PressedBackColor
     {
@@ -288,7 +300,7 @@ public sealed class ModernButton : Button
         g.Clear(GraphicsExtensions.ResolveSurfaceColor(Parent));
 
         var fill = !Enabled
-            ? Color.FromArgb(51, 56, 68)
+            ? Color.FromArgb(239, 242, 245)
             : _isPressed
                 ? _pressedBackColor
                 : _isHovered
@@ -310,7 +322,7 @@ public sealed class ModernButton : Button
             g.DrawPath(pen, path);
         }
 
-        var textColor = Enabled ? ForeColor : Color.FromArgb(148, 163, 184);
+        var textColor = Enabled ? ForeColor : Color.FromArgb(129, 139, 152);
         TextRenderer.DrawText(
             g,
             Text,
@@ -328,8 +340,8 @@ public sealed class ModernButton : Button
 public sealed class StatusBadge : Control
 {
     private string _badgeText = "初始化中";
-    private Color _accentColor = Color.FromArgb(16, 185, 129);
-    private Color _surfaceBackColor = Color.FromArgb(24, 26, 32);
+    private Color _accentColor = Color.FromArgb(26, 127, 55);
+    private Color _surfaceBackColor = Color.FromArgb(246, 248, 250);
 
     [Category("外觀")]
     [Description("徽章顯示的狀態文字。")]
@@ -351,7 +363,7 @@ public sealed class StatusBadge : Control
 
     [Category("外觀")]
     [Description("徽章的強調色（同時套用於圓點、文字與半透明底色）。")]
-    [DefaultValue(typeof(Color), "16, 185, 129")]
+    [DefaultValue(typeof(Color), "26, 127, 55")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color AccentColor
     {
@@ -368,7 +380,7 @@ public sealed class StatusBadge : Control
 
     [Category("外觀")]
     [Description("徽章外部背景色，用於消除圓角邊緣鋸齒。")]
-    [DefaultValue(typeof(Color), "24, 26, 32")]
+    [DefaultValue(typeof(Color), "246, 248, 250")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color SurfaceBackColor
     {
@@ -402,8 +414,8 @@ public sealed class StatusBadge : Control
         float radius = (Height - borderWidth) / 2f;
 
         using var path = GraphicsExtensions.CreateRoundedRect(rect, radius);
-        using var fillBrush = new SolidBrush(Color.FromArgb(32, _accentColor));
-        using var borderPen = new Pen(Color.FromArgb(90, _accentColor), borderWidth);
+        using var fillBrush = new SolidBrush(Color.FromArgb(26, _accentColor));
+        using var borderPen = new Pen(Color.FromArgb(80, _accentColor), borderWidth);
         using var dotBrush = new SolidBrush(_accentColor);
 
         g.FillPath(fillBrush, path);
@@ -428,26 +440,27 @@ public sealed class StatusBadge : Control
 }
 
 /// <summary>
-/// 深色圓角自繪下拉選單（採用離屏雙重緩衝消除 Win32 原生白底閃爍，含向量箭頭、離線預留文字與 High DPI 縮放）。
-/// Flicker-free off-screen double-buffered dark rounded ComboBox with vector chevron, offline placeholder text, and High-DPI scaling.
+/// 圓角自繪下拉選單（GitHub Primer Light，採用離屏雙重緩衝消除 Win32 原生閃爍，含向量箭頭、離線預留文字與 High DPI 縮放）。
+/// Flicker-free off-screen double-buffered rounded ComboBox (GitHub Primer Light) with vector chevron, placeholder text, and High-DPI scaling.
 /// </summary>
 public sealed class ModernComboBox : ComboBox
 {
     private const int WmEraseBkgnd = 0x0014;
 
-    private int _cornerRadius = 7;
+    private int _cornerRadius = 6;
     private int _baseItemHeight = 24;
-    private Color _borderColor = Color.FromArgb(51, 65, 85);
-    private Color _focusBorderColor = Color.FromArgb(59, 130, 246);
-    private Color _arrowColor = Color.FromArgb(148, 163, 184);
-    private Color _highlightColor = Color.FromArgb(59, 130, 246);
+    private Color _borderColor = Color.FromArgb(209, 217, 224);
+    private Color _focusBorderColor = Color.FromArgb(9, 105, 218);
+    private Color _arrowColor = Color.FromArgb(89, 99, 110);
+    private Color _highlightColor = Color.FromArgb(221, 244, 255);
+    private Color _highlightForeColor = Color.FromArgb(9, 105, 218);
     private string _placeholderText = string.Empty;
-    private Color _placeholderColor = Color.FromArgb(148, 163, 184);
+    private Color _placeholderColor = Color.FromArgb(129, 139, 152);
     private bool _isHovered;
 
     [Category("外觀")]
     [Description("下拉選單圓角半徑（邏輯像素，將自動隨 DPI 縮放）。")]
-    [DefaultValue(7)]
+    [DefaultValue(6)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int CornerRadius
     {
@@ -471,7 +484,7 @@ public sealed class ModernComboBox : ComboBox
 
     [Category("外觀")]
     [Description("一般狀態的外框顏色。")]
-    [DefaultValue(typeof(Color), "51, 65, 85")]
+    [DefaultValue(typeof(Color), "209, 217, 224")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color BorderColor
     {
@@ -481,7 +494,7 @@ public sealed class ModernComboBox : ComboBox
 
     [Category("外觀")]
     [Description("焦點、展開或滑鼠懸停時的外框顏色。")]
-    [DefaultValue(typeof(Color), "59, 130, 246")]
+    [DefaultValue(typeof(Color), "9, 105, 218")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color FocusBorderColor
     {
@@ -491,7 +504,7 @@ public sealed class ModernComboBox : ComboBox
 
     [Category("外觀")]
     [Description("右側下拉箭頭顏色。")]
-    [DefaultValue(typeof(Color), "148, 163, 184")]
+    [DefaultValue(typeof(Color), "89, 99, 110")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color ArrowColor
     {
@@ -501,12 +514,22 @@ public sealed class ModernComboBox : ComboBox
 
     [Category("外觀")]
     [Description("展開清單中選取項目的反白背景色。")]
-    [DefaultValue(typeof(Color), "59, 130, 246")]
+    [DefaultValue(typeof(Color), "221, 244, 255")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color HighlightColor
     {
         get => _highlightColor;
         set { _highlightColor = value; Invalidate(); }
+    }
+
+    [Category("外觀")]
+    [Description("展開清單中選取項目的文字顏色。")]
+    [DefaultValue(typeof(Color), "9, 105, 218")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color HighlightForeColor
+    {
+        get => _highlightForeColor;
+        set { _highlightForeColor = value; Invalidate(); }
     }
 
     [Category("外觀")]
@@ -529,7 +552,7 @@ public sealed class ModernComboBox : ComboBox
 
     [Category("外觀")]
     [Description("預留文字的顯示顏色。")]
-    [DefaultValue(typeof(Color), "148, 163, 184")]
+    [DefaultValue(typeof(Color), "129, 139, 152")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color PlaceholderColor
     {
@@ -551,8 +574,8 @@ public sealed class ModernComboBox : ComboBox
         DropDownStyle = ComboBoxStyle.DropDownList;
         FlatStyle = FlatStyle.Flat;
         ItemHeight = _baseItemHeight;
-        BackColor = Color.FromArgb(24, 26, 32);
-        ForeColor = Color.FromArgb(241, 245, 249);
+        BackColor = Color.FromArgb(255, 255, 255);
+        ForeColor = Color.FromArgb(31, 35, 40);
         Cursor = Cursors.Hand;
     }
 
@@ -639,7 +662,9 @@ public sealed class ModernComboBox : ComboBox
     {
         var isDropdownItem = (e.State & DrawItemState.ComboBoxEdit) != DrawItemState.ComboBoxEdit;
         var isSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-        var bgColor = isDropdownItem && isSelected ? _highlightColor : BackColor;
+        var isHighlighted = isDropdownItem && isSelected;
+        var bgColor = isHighlighted ? _highlightColor : BackColor;
+        var fgColor = isHighlighted ? _highlightForeColor : ForeColor;
 
         using var bgBrush = new SolidBrush(bgColor);
         e.Graphics.FillRectangle(bgBrush, e.Bounds);
@@ -659,14 +684,14 @@ public sealed class ModernComboBox : ComboBox
                 text,
                 Font,
                 textRect,
-                ForeColor,
+                fgColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
     }
 
     protected override void OnPaintBackground(PaintEventArgs pevent)
     {
-        // 由雙重緩衝的 OnPaint 一次完成背景與本體繪製，避免原生白色底色閃爍
+        // 由雙重緩衝的 OnPaint 一次完成背景與本體繪製，避免原生底色閃爍
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -720,7 +745,7 @@ public sealed class ModernComboBox : ComboBox
         bool hasSelection = SelectedIndex >= 0 && SelectedItem is not null;
         string displayText = hasSelection ? GetItemText(SelectedItem) ?? string.Empty : _placeholderText;
         Color textColor = !Enabled
-            ? Color.FromArgb(148, 163, 184)
+            ? Color.FromArgb(129, 139, 152)
             : hasSelection
                 ? ForeColor
                 : _placeholderColor;
@@ -759,8 +784,8 @@ public sealed class ModernComboBox : ComboBox
 }
 
 /// <summary>
-/// 深色圓角數值微調控制項（內建 − / + 步進按鈕、實作 <see cref="ISupportInitialize"/> 相容 VS 設計工具並支援 High DPI 縮放）。
-/// Dark rounded numeric stepper control with integrated −/+ buttons, <see cref="ISupportInitialize"/> Designer support, and High-DPI scaling.
+/// 圓角數值微調控制項（GitHub Primer Light，內建 − / + 步進按鈕、實作 <see cref="ISupportInitialize"/> 相容 VS 設計工具並支援 High DPI 縮放）。
+/// Rounded numeric stepper control (GitHub Primer Light) with integrated −/+ buttons, <see cref="ISupportInitialize"/> Designer support, and High-DPI scaling.
 /// </summary>
 [DefaultEvent(nameof(ValueChanged))]
 [DefaultProperty(nameof(Value))]
@@ -777,11 +802,12 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
     private int _decimalPlaces = 1;
     private decimal _value = 0m;
 
-    private int _cornerRadius = 7;
-    private Color _fillColor = Color.FromArgb(24, 26, 32);
-    private Color _borderColor = Color.FromArgb(51, 65, 85);
-    private Color _focusBorderColor = Color.FromArgb(59, 130, 246);
-    private Color _buttonHoverColor = Color.FromArgb(43, 50, 66);
+    private int _cornerRadius = 6;
+    private Color _fillColor = Color.FromArgb(255, 255, 255);
+    private Color _borderColor = Color.FromArgb(209, 217, 224);
+    private Color _focusBorderColor = Color.FromArgb(9, 105, 218);
+    private Color _buttonHoverColor = Color.FromArgb(239, 242, 245);
+    private Color _symbolColor = Color.FromArgb(89, 99, 110);
 
     private int _hoveredButton; // 0: none, -1: minus, 1: plus
     private int _pressedButton;
@@ -870,7 +896,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
 
     [Category("外觀")]
     [Description("控制項圓角半徑（邏輯像素，將自動隨 DPI 縮放）。")]
-    [DefaultValue(7)]
+    [DefaultValue(6)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int CornerRadius
     {
@@ -880,7 +906,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
 
     [Category("外觀")]
     [Description("輸入框內部填滿顏色。")]
-    [DefaultValue(typeof(Color), "24, 26, 32")]
+    [DefaultValue(typeof(Color), "255, 255, 255")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color FillColor
     {
@@ -899,7 +925,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
 
     [Category("外觀")]
     [Description("一般狀態的外框顏色。")]
-    [DefaultValue(typeof(Color), "51, 65, 85")]
+    [DefaultValue(typeof(Color), "209, 217, 224")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color BorderColor
     {
@@ -909,7 +935,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
 
     [Category("外觀")]
     [Description("取得焦點或滑鼠懸停時的外框顏色。")]
-    [DefaultValue(typeof(Color), "59, 130, 246")]
+    [DefaultValue(typeof(Color), "9, 105, 218")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color FocusBorderColor
     {
@@ -919,12 +945,22 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
 
     [Category("外觀")]
     [Description("滑鼠懸停於 − / + 按鈕時的背景顏色。")]
-    [DefaultValue(typeof(Color), "43, 50, 66")]
+    [DefaultValue(typeof(Color), "239, 242, 245")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color ButtonHoverColor
     {
         get => _buttonHoverColor;
         set { _buttonHoverColor = value; Invalidate(); }
+    }
+
+    [Category("外觀")]
+    [Description("− / + 按鈕符號的顏色（按下時自動切換為白色）。")]
+    [DefaultValue(typeof(Color), "89, 99, 110")]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public Color SymbolColor
+    {
+        get => _symbolColor;
+        set { _symbolColor = value; Invalidate(); }
     }
 
     public ModernNumericUpDown()
@@ -934,7 +970,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
         {
             BorderStyle = BorderStyle.None,
             BackColor = _fillColor,
-            ForeColor = Color.FromArgb(241, 245, 249),
+            ForeColor = Color.FromArgb(31, 35, 40),
             TextAlign = HorizontalAlignment.Left
         };
         _textBox.GotFocus += (_, _) => Invalidate();
@@ -953,7 +989,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
         Controls.Add(_textBox);
 
         Size = new Size(136, 30);
-        ForeColor = Color.FromArgb(241, 245, 249);
+        ForeColor = Color.FromArgb(31, 35, 40);
         Font = new Font("Microsoft JhengHei UI", 9F);
 
         UpdateTextBoxValue();
@@ -1259,7 +1295,7 @@ public sealed class ModernNumericUpDown : Control, ISupportInitialize
         float cx = bounds.Left + bounds.Width / 2f;
         float cy = bounds.Top + bounds.Height / 2f;
         float half = GraphicsExtensions.ScaleF(this, 4f);
-        var color = pressed ? Color.White : Color.FromArgb(203, 213, 225);
+        var color = pressed ? Color.White : _symbolColor;
 
         using var pen = new Pen(color, GraphicsExtensions.ScaleF(this, 1.5f))
         {

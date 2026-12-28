@@ -86,7 +86,7 @@ partial class MainForm
         // TitleLabel
         TitleLabel.AutoSize = true;
         TitleLabel.Font = new Font("Microsoft JhengHei UI", 13F, FontStyle.Bold);
-        TitleLabel.ForeColor = Color.FromArgb(241, 245, 249);
+        TitleLabel.ForeColor = Color.FromArgb(31, 35, 40);
         TitleLabel.Location = new Point(16, 14);
         TitleLabel.Name = "TitleLabel";
         TitleLabel.Size = new Size(118, 24);
@@ -96,7 +96,7 @@ partial class MainForm
         // SubtitleLabel
         SubtitleLabel.AutoSize = true;
         SubtitleLabel.Font = new Font("Microsoft JhengHei UI", 8.5F);
-        SubtitleLabel.ForeColor = Color.FromArgb(148, 163, 184);
+        SubtitleLabel.ForeColor = Color.FromArgb(89, 99, 110);
         SubtitleLabel.Location = new Point(18, 40);
         SubtitleLabel.Name = "SubtitleLabel";
         SubtitleLabel.Size = new Size(118, 15);
@@ -104,23 +104,23 @@ partial class MainForm
         SubtitleLabel.Text = "DAC 防休眠鎖定工具";
 
         // StatusBadge
-        StatusBadge.AccentColor = Color.FromArgb(16, 185, 129);
+        StatusBadge.AccentColor = Color.FromArgb(26, 127, 55);
         StatusBadge.BadgeText = "初始化中";
         StatusBadge.Font = new Font("Microsoft JhengHei UI", 8.5F, FontStyle.Bold);
         StatusBadge.Location = new Point(314, 21);
         StatusBadge.Name = "StatusBadge";
         StatusBadge.Size = new Size(110, 26);
-        StatusBadge.SurfaceBackColor = Color.FromArgb(24, 26, 32);
+        StatusBadge.SurfaceBackColor = Color.FromArgb(246, 248, 250);
         StatusBadge.TabIndex = 2;
 
         // DeviceCard
         DeviceCard.BackColor = Color.Transparent;
-        DeviceCard.BorderColor = Color.FromArgb(48, 53, 66);
+        DeviceCard.BorderColor = Color.FromArgb(209, 217, 224);
         DeviceCard.Controls.Add(StatusDetailLabel);
         DeviceCard.Controls.Add(DeviceComboBox);
         DeviceCard.Controls.Add(DeviceSectionLabel);
         DeviceCard.CornerRadius = 10;
-        DeviceCard.FillColor = Color.FromArgb(34, 37, 46);
+        DeviceCard.FillColor = Color.White;
         DeviceCard.Location = new Point(16, 68);
         DeviceCard.Name = "DeviceCard";
         DeviceCard.Size = new Size(408, 100);
@@ -128,9 +128,9 @@ partial class MainForm
 
         // DeviceSectionLabel
         DeviceSectionLabel.AutoSize = true;
-        DeviceSectionLabel.BackColor = Color.FromArgb(34, 37, 46);
+        DeviceSectionLabel.BackColor = Color.White;
         DeviceSectionLabel.Font = new Font("Microsoft JhengHei UI", 8.5F, FontStyle.Bold);
-        DeviceSectionLabel.ForeColor = Color.FromArgb(148, 163, 184);
+        DeviceSectionLabel.ForeColor = Color.FromArgb(89, 99, 110);
         DeviceSectionLabel.Location = new Point(14, 12);
         DeviceSectionLabel.Name = "DeviceSectionLabel";
         DeviceSectionLabel.Size = new Size(76, 15);
@@ -138,19 +138,21 @@ partial class MainForm
         DeviceSectionLabel.Text = "音訊輸出裝置";
 
         // DeviceComboBox
-        DeviceComboBox.ArrowColor = Color.FromArgb(148, 163, 184);
-        DeviceComboBox.BackColor = Color.FromArgb(24, 26, 32);
+        DeviceComboBox.ArrowColor = Color.FromArgb(89, 99, 110);
+        DeviceComboBox.BackColor = Color.White;
         DeviceComboBox.BaseItemHeight = 24;
-        DeviceComboBox.BorderColor = Color.FromArgb(51, 65, 85);
-        DeviceComboBox.CornerRadius = 7;
+        DeviceComboBox.BorderColor = Color.FromArgb(209, 217, 224);
+        DeviceComboBox.CornerRadius = 6;
         DeviceComboBox.DrawMode = DrawMode.OwnerDrawFixed;
         DeviceComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         DeviceComboBox.FlatStyle = FlatStyle.Flat;
-        DeviceComboBox.FocusBorderColor = Color.FromArgb(59, 130, 246);
-        DeviceComboBox.ForeColor = Color.FromArgb(241, 245, 249);
-        DeviceComboBox.HighlightColor = Color.FromArgb(59, 130, 246);
+        DeviceComboBox.FocusBorderColor = Color.FromArgb(9, 105, 218);
+        DeviceComboBox.ForeColor = Color.FromArgb(31, 35, 40);
+        DeviceComboBox.HighlightColor = Color.FromArgb(221, 244, 255);
+        DeviceComboBox.HighlightForeColor = Color.FromArgb(9, 105, 218);
         DeviceComboBox.Location = new Point(14, 34);
         DeviceComboBox.Name = "DeviceComboBox";
+        DeviceComboBox.PlaceholderColor = Color.FromArgb(129, 139, 152);
         DeviceComboBox.PlaceholderText = "";
         DeviceComboBox.Size = new Size(380, 30);
         DeviceComboBox.TabIndex = 1;
@@ -159,9 +161,9 @@ partial class MainForm
 
         // StatusDetailLabel
         StatusDetailLabel.AutoEllipsis = true;
-        StatusDetailLabel.BackColor = Color.FromArgb(34, 37, 46);
+        StatusDetailLabel.BackColor = Color.White;
         StatusDetailLabel.Font = new Font("Microsoft JhengHei UI", 8.5F);
-        StatusDetailLabel.ForeColor = Color.FromArgb(148, 163, 184);
+        StatusDetailLabel.ForeColor = Color.FromArgb(89, 99, 110);
         StatusDetailLabel.Location = new Point(14, 72);
         StatusDetailLabel.Name = "StatusDetailLabel";
         StatusDetailLabel.Size = new Size(380, 18);
@@ -170,7 +172,7 @@ partial class MainForm
 
         // SignalCard
         SignalCard.BackColor = Color.Transparent;
-        SignalCard.BorderColor = Color.FromArgb(48, 53, 66);
+        SignalCard.BorderColor = Color.FromArgb(209, 217, 224);
         SignalCard.Controls.Add(ApplyButton);
         SignalCard.Controls.Add(LevelInput);
         SignalCard.Controls.Add(LevelLabel);
@@ -178,7 +180,7 @@ partial class MainForm
         SignalCard.Controls.Add(FrequencyLabel);
         SignalCard.Controls.Add(SignalSectionLabel);
         SignalCard.CornerRadius = 10;
-        SignalCard.FillColor = Color.FromArgb(34, 37, 46);
+        SignalCard.FillColor = Color.White;
         SignalCard.Location = new Point(16, 180);
         SignalCard.Name = "SignalCard";
         SignalCard.Size = new Size(408, 96);
@@ -186,9 +188,9 @@ partial class MainForm
 
         // SignalSectionLabel
         SignalSectionLabel.AutoSize = true;
-        SignalSectionLabel.BackColor = Color.FromArgb(34, 37, 46);
+        SignalSectionLabel.BackColor = Color.White;
         SignalSectionLabel.Font = new Font("Microsoft JhengHei UI", 8.5F, FontStyle.Bold);
-        SignalSectionLabel.ForeColor = Color.FromArgb(148, 163, 184);
+        SignalSectionLabel.ForeColor = Color.FromArgb(89, 99, 110);
         SignalSectionLabel.Location = new Point(14, 12);
         SignalSectionLabel.Name = "SignalSectionLabel";
         SignalSectionLabel.Size = new Size(76, 15);
@@ -197,9 +199,9 @@ partial class MainForm
 
         // FrequencyLabel
         FrequencyLabel.AutoSize = true;
-        FrequencyLabel.BackColor = Color.FromArgb(34, 37, 46);
+        FrequencyLabel.BackColor = Color.White;
         FrequencyLabel.Font = new Font("Microsoft JhengHei UI", 8.5F);
-        FrequencyLabel.ForeColor = Color.FromArgb(203, 213, 225);
+        FrequencyLabel.ForeColor = Color.FromArgb(31, 35, 40);
         FrequencyLabel.Location = new Point(14, 33);
         FrequencyLabel.Name = "FrequencyLabel";
         FrequencyLabel.Size = new Size(57, 15);
@@ -207,28 +209,29 @@ partial class MainForm
         FrequencyLabel.Text = "頻率 (Hz)";
 
         // FrequencyInput
-        FrequencyInput.BorderColor = Color.FromArgb(51, 65, 85);
-        FrequencyInput.ButtonHoverColor = Color.FromArgb(43, 50, 66);
-        FrequencyInput.CornerRadius = 7;
+        FrequencyInput.BorderColor = Color.FromArgb(209, 217, 224);
+        FrequencyInput.ButtonHoverColor = Color.FromArgb(239, 242, 245);
+        FrequencyInput.CornerRadius = 6;
         FrequencyInput.DecimalPlaces = 1;
-        FrequencyInput.FillColor = Color.FromArgb(24, 26, 32);
-        FrequencyInput.FocusBorderColor = Color.FromArgb(59, 130, 246);
+        FrequencyInput.FillColor = Color.White;
+        FrequencyInput.FocusBorderColor = Color.FromArgb(9, 105, 218);
         FrequencyInput.Font = new Font("Microsoft JhengHei UI", 9F);
-        FrequencyInput.ForeColor = Color.FromArgb(241, 245, 249);
+        FrequencyInput.ForeColor = Color.FromArgb(31, 35, 40);
         FrequencyInput.Increment = new decimal(new int[] { 5, 0, 0, 0 });
         FrequencyInput.Location = new Point(14, 52);
         FrequencyInput.Maximum = new decimal(new int[] { 20000, 0, 0, 0 });
         FrequencyInput.Minimum = new decimal(new int[] { 10, 0, 0, 0 });
         FrequencyInput.Name = "FrequencyInput";
         FrequencyInput.Size = new Size(136, 30);
+        FrequencyInput.SymbolColor = Color.FromArgb(89, 99, 110);
         FrequencyInput.TabIndex = 2;
         FrequencyInput.Value = new decimal(new int[] { 600, 0, 0, 65536 });
 
         // LevelLabel
         LevelLabel.AutoSize = true;
-        LevelLabel.BackColor = Color.FromArgb(34, 37, 46);
+        LevelLabel.BackColor = Color.White;
         LevelLabel.Font = new Font("Microsoft JhengHei UI", 8.5F);
-        LevelLabel.ForeColor = Color.FromArgb(203, 213, 225);
+        LevelLabel.ForeColor = Color.FromArgb(31, 35, 40);
         LevelLabel.Location = new Point(166, 33);
         LevelLabel.Name = "LevelLabel";
         LevelLabel.Size = new Size(69, 15);
@@ -236,36 +239,37 @@ partial class MainForm
         LevelLabel.Text = "音量 (dBFS)";
 
         // LevelInput
-        LevelInput.BorderColor = Color.FromArgb(51, 65, 85);
-        LevelInput.ButtonHoverColor = Color.FromArgb(43, 50, 66);
-        LevelInput.CornerRadius = 7;
+        LevelInput.BorderColor = Color.FromArgb(209, 217, 224);
+        LevelInput.ButtonHoverColor = Color.FromArgb(239, 242, 245);
+        LevelInput.CornerRadius = 6;
         LevelInput.DecimalPlaces = 1;
-        LevelInput.FillColor = Color.FromArgb(24, 26, 32);
-        LevelInput.FocusBorderColor = Color.FromArgb(59, 130, 246);
+        LevelInput.FillColor = Color.White;
+        LevelInput.FocusBorderColor = Color.FromArgb(9, 105, 218);
         LevelInput.Font = new Font("Microsoft JhengHei UI", 9F);
-        LevelInput.ForeColor = Color.FromArgb(241, 245, 249);
+        LevelInput.ForeColor = Color.FromArgb(31, 35, 40);
         LevelInput.Increment = new decimal(new int[] { 1, 0, 0, 0 });
         LevelInput.Location = new Point(166, 52);
         LevelInput.Maximum = new decimal(new int[] { 10, 0, 0, -2147483648 });
         LevelInput.Minimum = new decimal(new int[] { 140, 0, 0, -2147483648 });
         LevelInput.Name = "LevelInput";
         LevelInput.Size = new Size(136, 30);
+        LevelInput.SymbolColor = Color.FromArgb(89, 99, 110);
         LevelInput.TabIndex = 4;
         LevelInput.Value = new decimal(new int[] { 1000, 0, 0, -2147418112 });
 
         // ApplyButton
         ApplyButton.BorderColor = Color.Transparent;
         ApplyButton.BorderThickness = 0F;
-        ApplyButton.CornerRadius = 7;
+        ApplyButton.CornerRadius = 6;
         ApplyButton.Cursor = Cursors.Hand;
         ApplyButton.FlatStyle = FlatStyle.Flat;
         ApplyButton.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
         ApplyButton.ForeColor = Color.White;
-        ApplyButton.HoverBackColor = Color.FromArgb(37, 99, 235);
+        ApplyButton.HoverBackColor = Color.FromArgb(26, 127, 55);
         ApplyButton.Location = new Point(318, 52);
         ApplyButton.Name = "ApplyButton";
-        ApplyButton.NormalBackColor = Color.FromArgb(59, 130, 246);
-        ApplyButton.PressedBackColor = Color.FromArgb(29, 78, 216);
+        ApplyButton.NormalBackColor = Color.FromArgb(31, 136, 61);
+        ApplyButton.PressedBackColor = Color.FromArgb(22, 108, 46);
         ApplyButton.Size = new Size(76, 30);
         ApplyButton.TabIndex = 5;
         ApplyButton.Text = "套用";
@@ -274,7 +278,7 @@ partial class MainForm
 
         // AutoStartCheckBox
         AutoStartCheckBox.AutoSize = true;
-        AutoStartCheckBox.ForeColor = Color.FromArgb(203, 213, 225);
+        AutoStartCheckBox.ForeColor = Color.FromArgb(31, 35, 40);
         AutoStartCheckBox.Location = new Point(18, 297);
         AutoStartCheckBox.Name = "AutoStartCheckBox";
         AutoStartCheckBox.Size = new Size(99, 19);
@@ -284,18 +288,18 @@ partial class MainForm
         AutoStartCheckBox.CheckedChanged += AutoStartCheckBox_CheckedChanged;
 
         // OpenConfigButton
-        OpenConfigButton.BorderColor = Color.FromArgb(51, 65, 85);
+        OpenConfigButton.BorderColor = Color.FromArgb(209, 217, 224);
         OpenConfigButton.BorderThickness = 1F;
-        OpenConfigButton.CornerRadius = 7;
+        OpenConfigButton.CornerRadius = 6;
         OpenConfigButton.Cursor = Cursors.Hand;
         OpenConfigButton.FlatStyle = FlatStyle.Flat;
         OpenConfigButton.Font = new Font("Microsoft JhengHei UI", 9F);
-        OpenConfigButton.ForeColor = Color.FromArgb(226, 232, 240);
-        OpenConfigButton.HoverBackColor = Color.FromArgb(46, 51, 63);
+        OpenConfigButton.ForeColor = Color.FromArgb(31, 35, 40);
+        OpenConfigButton.HoverBackColor = Color.FromArgb(239, 242, 245);
         OpenConfigButton.Location = new Point(244, 291);
         OpenConfigButton.Name = "OpenConfigButton";
-        OpenConfigButton.NormalBackColor = Color.FromArgb(34, 37, 46);
-        OpenConfigButton.PressedBackColor = Color.FromArgb(28, 31, 39);
+        OpenConfigButton.NormalBackColor = Color.White;
+        OpenConfigButton.PressedBackColor = Color.FromArgb(230, 234, 238);
         OpenConfigButton.Size = new Size(82, 32);
         OpenConfigButton.TabIndex = 6;
         OpenConfigButton.Text = "設定檔";
@@ -303,18 +307,18 @@ partial class MainForm
         OpenConfigButton.Click += OpenConfigButton_Click;
 
         // ToggleButton
-        ToggleButton.BorderColor = Color.FromArgb(51, 65, 85);
+        ToggleButton.BorderColor = Color.FromArgb(209, 217, 224);
         ToggleButton.BorderThickness = 1F;
-        ToggleButton.CornerRadius = 7;
+        ToggleButton.CornerRadius = 6;
         ToggleButton.Cursor = Cursors.Hand;
         ToggleButton.FlatStyle = FlatStyle.Flat;
         ToggleButton.Font = new Font("Microsoft JhengHei UI", 9F, FontStyle.Bold);
-        ToggleButton.ForeColor = Color.FromArgb(241, 245, 249);
-        ToggleButton.HoverBackColor = Color.FromArgb(46, 51, 63);
+        ToggleButton.ForeColor = Color.FromArgb(31, 35, 40);
+        ToggleButton.HoverBackColor = Color.FromArgb(239, 242, 245);
         ToggleButton.Location = new Point(334, 291);
         ToggleButton.Name = "ToggleButton";
-        ToggleButton.NormalBackColor = Color.FromArgb(34, 37, 46);
-        ToggleButton.PressedBackColor = Color.FromArgb(28, 31, 39);
+        ToggleButton.NormalBackColor = Color.White;
+        ToggleButton.PressedBackColor = Color.FromArgb(230, 234, 238);
         ToggleButton.Size = new Size(90, 32);
         ToggleButton.TabIndex = 7;
         ToggleButton.Text = "暫停鎖定";
@@ -374,7 +378,7 @@ partial class MainForm
         // MainForm
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(24, 26, 32);
+        BackColor = Color.FromArgb(246, 248, 250);
         ClientSize = new Size(440, 344);
         Controls.Add(ToggleButton);
         Controls.Add(OpenConfigButton);
@@ -385,7 +389,7 @@ partial class MainForm
         Controls.Add(SubtitleLabel);
         Controls.Add(TitleLabel);
         Font = new Font("Microsoft JhengHei UI", 9F);
-        ForeColor = Color.FromArgb(241, 245, 249);
+        ForeColor = Color.FromArgb(31, 35, 40);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Name = "MainForm";

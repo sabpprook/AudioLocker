@@ -9,7 +9,7 @@
 
     <AssemblyName>AudioLocker</AssemblyName>
     <RootNamespace>AudioLocker</RootNamespace>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Product>AudioLocker</Product>
     <Description>音訊裝置防休眠工具 - 透過 WASAPI 持續輸出極低音量正弦波，維持音訊裝置鎖定並防止休眠</Description>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
@@ -22,11 +22,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Resources\app.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
   </ItemGroup>
 
   <ItemGroup>

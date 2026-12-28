@@ -8,11 +8,7 @@ namespace AudioLocker;
 /// </summary>
 /// <param name="Id">Windows MMDevice 端點唯一識別碼 / Endpoint GUID string.</param>
 /// <param name="FriendlyName">完整顯示名稱（例如「喇叭 (Amanero Combo768)」）/ Full endpoint friendly name.</param>
-/// <param name="DeviceFriendlyName">底層介面卡名稱（例如「Amanero Combo768」）/ Underlying audio adapter name.</param>
-public sealed record AudioDevice(
-    string Id,
-    string FriendlyName,
-    string DeviceFriendlyName = "")
+public sealed record AudioDevice(string Id, string FriendlyName)
 {
     public bool Equals(AudioDevice? other)
         => other is not null && string.Equals(Id, other.Id, StringComparison.OrdinalIgnoreCase);
@@ -31,7 +27,6 @@ public sealed record AudioDevice(
 public sealed partial record DeviceBinding(
     string? DeviceId,
     string? FriendlyName,
-    string? DeviceFriendlyName = null,
     bool IsUserPreferred = false)
 {
     /// <summary>
@@ -48,9 +43,7 @@ public sealed partial record DeviceBinding(
     public string DisplayName
         => IsValidIdentifier(FriendlyName)
             ? FriendlyName!
-            : IsValidIdentifier(DeviceFriendlyName)
-                ? DeviceFriendlyName!
-                : DeviceId ?? "(未知裝置)";
+            : DeviceId ?? "(未知裝置)";
 
     /// <summary>
     /// 由執行期 <see cref="AudioDevice"/> 建立綁定資訊。
@@ -59,11 +52,7 @@ public sealed partial record DeviceBinding(
     public static DeviceBinding FromDevice(AudioDevice device, bool isUserPreferred = false)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return new DeviceBinding(
-            device.Id,
-            device.FriendlyName,
-            IsValidIdentifier(device.DeviceFriendlyName) ? device.DeviceFriendlyName : null,
-            isUserPreferred);
+        return new DeviceBinding(device.Id, device.FriendlyName, isUserPreferred);
     }
 
     /// <summary>
@@ -73,8 +62,6 @@ public sealed partial record DeviceBinding(
     /// 3. 唯一的正規化 <c>FriendlyName</c>（僅忽略 USB 換孔數字前綴，如「喇叭 (2- Amanero Combo768)」）
     /// Resolves the bound device against currently active endpoints using a strict 3-tier strategy:
     /// (1) exact <c>DeviceId</c>, (2) exact <c>FriendlyName</c>, (3) unique USB-prefix-normalized <c>FriendlyName</c>.
-    /// Deliberately avoids NAudio's <c>InstanceId</c> (which returns literal "Unknown" on standard endpoints)
-    /// and bare <c>DeviceFriendlyName</c> (which collides across multiple HDMI/DP monitors on the same GPU).
     /// </summary>
     public AudioDevice? ResolveMatch(IReadOnlyList<AudioDevice> devices)
     {

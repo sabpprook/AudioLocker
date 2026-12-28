@@ -16,16 +16,10 @@ public interface IConfigStore
 
 /// <summary>
 /// 以原子寫入（Atomic Write）方式將設定保存為 JSON（預設位於 <c>%LocalAppData%\AudioLocker\config.json</c>）。
-/// 首次啟動時若無 JSON 設定檔，會自動遷移舊版 <c>HKCU\Software\AudioLocker</c> 登錄檔紀錄。
-/// Crash-safe JSON configuration store using write-temp-then-atomic-rename persistence,
-/// with automatic one-time migration from legacy <c>HKCU\Software\AudioLocker</c> registry values.
+/// Crash-safe JSON configuration store using write-temp-then-atomic-rename persistence.
 /// </summary>
 public sealed class JsonConfigStore : IConfigStore
 {
-    private const string LegacyRegistryPath = @"Software\AudioLocker";
-    private const string LegacyDeviceIdValue = "DeviceId";
-    private const string LegacyDeviceNameValue = "DeviceName";
-
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -61,13 +55,9 @@ public sealed class JsonConfigStore : IConfigStore
             }
         }
 
-        var migrated = new AppConfig
-        {
-            BoundDevice = TryLoadLegacyRegistryBinding()
-        }.Sanitize();
-
-        Save(migrated);
-        return migrated;
+        var defaultConfig = new AppConfig().Sanitize();
+        Save(defaultConfig);
+        return defaultConfig;
     }
 
     public void Save(AppConfig config)
@@ -93,26 +83,6 @@ public sealed class JsonConfigStore : IConfigStore
         catch
         {
             // 設定檔寫入失敗不應中斷主程式防休眠運作 / Do not crash the application on transient file I/O errors
-        }
-    }
-
-    private static DeviceBinding? TryLoadLegacyRegistryBinding()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(LegacyRegistryPath, writable: false);
-            var id = key?.GetValue(LegacyDeviceIdValue) as string;
-            if (!DeviceBinding.IsValidIdentifier(id))
-            {
-                return null;
-            }
-
-            var name = key?.GetValue(LegacyDeviceNameValue) as string;
-            return new DeviceBinding(id, DeviceBinding.IsValidIdentifier(name) ? name : id);
-        }
-        catch
-        {
-            return null;
         }
     }
 }
